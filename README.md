@@ -22,4 +22,4 @@ Publiczne API 1 i szablon rozszerzenia do Veltry na Minecraft 1.21.11. Projekt d
 
 Zmień identyfikator, metadane, pakiet, klasę wejściową, nazwę archiwum i katalog zasobów. Zachowaj kontrakt z src/api/java. Opublikuj zremapowany JAR i opisz wymagane wersje. Instaluj tylko zaufane mody Java.
 
-Dokumentacja dla strony jest dostępna jako Markdown oraz samodzielny plik [HTML](docs/index.html).
+Dokumentacja dla strony jest dostępna na strone veltragossy [CLICK](https://veltragossaclient.pl/#addons).
