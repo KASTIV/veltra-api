@@ -37,6 +37,10 @@ public final class SkyDemo implements Addon {
                 frame.line(point(center, radius.get(), i), point(center, radius.get(), i + 1), 0xff78dfff, 2);
             }
         });
+        ctx.command("skyview", "skyview", "Show camera angles", args -> {
+            var view = ctx.rotations().camera();
+            ctx.message("Yaw " + Math.round(view.yaw()) + " / Pitch " + Math.round(view.pitch()));
+        });
         ctx.command("sky", "sky", "Toggle SkyPanel", args -> {
             hud.enabled(!hud.enabled());
             ctx.message("SkyPanel " + hud.enabled());

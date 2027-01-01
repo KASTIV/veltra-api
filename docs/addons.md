@@ -115,6 +115,41 @@ W obrębie modułu nadaj każdej opcji inną etykietę. Profil zapisuje moduł p
 - `onReload()` reaguje na przeładowanie zasobów. `onUnload()` służy do zwolnienia zasobów przy zamykaniu klienta. Przeładowanie paczek nie wymienia kodu JAR.
 - Unikaj operacji dyskowych i sieciowych w renderowaniu. Sprawdzaj dostępność świata i gracza. Zmiany stanu gry wykonuj na wątku klienta.
 
+## RotationManager
+
+Steruj obrotem gracza przez `ctx.rotations()`. Do kompilacji wystarczy **Veltra API 1.1.0**. W grze potrzebujesz wydania Veltry z obsługą RotationManagera.
+
+### Obrót o 45°
+
+Wklej przykład do `onLoad(Context ctx)` i wpisz `.turn` w świecie. Komenda wysyła jedno żądanie obrotu. Kamera pozostaje niezależna w domyślnym trybie.
+
+```java
+var rotations = ctx.rotations();
+ctx.command("turn", "turn", "Turn 45°", args -> {
+    var view = rotations.player();
+    boolean accepted = rotations.update(
+        view.yaw() + 45, view.pitch(), 45, 10, 4, 1
+    );
+    ctx.message(accepted ? "OK" : "Busy");
+});
+```
+
+### Parametry obrotu
+
+`update(yaw, pitch, speed, returnSpeed, timeout, priority)` przyjmuje docelowe kąty w stopniach, maksymalny krok obrotu i powrotu, czas oczekiwania w tickach i priorytet. Pitch musi mieścić się w zakresie od −90° do 90°. Obie prędkości muszą być dodatnie, a timeout i priorytet nieujemne.
+
+`true` oznacza przyjęcie żądania. Każde wywołanie wykonuje jeden krok. Aby kontynuować płynny obrót, ponawiaj żądanie w `onTick` ze stałym celem. Wyższy priorytet blokuje niższy. Przy równych priorytetach ostatnie żądanie przejmuje sterowanie.
+
+Pełny wariant `update(yaw, pitch, yawSpeed, pitchSpeed, yawReturnSpeed, pitchReturnSpeed, timeout, priority, clientRotation)` rozdziela prędkości osi. Przy starcie ze stanu spoczynku `clientRotation = true` pomija włączenie niezależnej kamery.
+
+### Odczyt i anulowanie
+
+- `player()` i `camera()` zwracają kąty gracza i kamery. Odczytasz je przez `yaw()` i `pitch()`. W Sky Demo sprawdzisz kamerę komendą `.skyview`.
+- `isRotating()` i `priority()` opisują wspólny stan klienta. `isOwner()` sprawdza, czy ostatnie aktywne żądanie należy do Twojego addonu.
+- `cancel()` zwalnia tylko własne żądanie bez płynnego powrotu. Wszystkie moduły jednego addonu współdzielą menedżer.
+
+Korzystaj z API na wątku klienta w załadowanym świecie. Własny projekt Loom może użyć `compileOnly files('libs/veltra-api-1.1.0-dev.jar')`. Nie dołączaj klas API do JAR-a addonu.
+
 ## HUD i fonty
 
 `hud.draw()` udostępnia DrawContext, a `hud.delta()` postęp ticka. Metody `rect(x,y,w,h,argb,radius)`, `blur(x,y,w,h,alpha,tint)` i `texture(id,x,y,w,h,tint)` rysują tło, rozmycie i grafikę. Biały tint 0xffffffff zachowuje kolory tekstury. Użyj `ctx.asset("textures/star.png")` dla pliku `assets/<id>/textures/star.png`.
@@ -137,7 +172,7 @@ Minecraft obsługuje definicje fontów w `font/*.json`. Przykład `sky_demo:star
 
 ## Publikacja i diagnostyka
 
-Uruchom czysty build, sprawdź wersję w metadanych i przetestuj JAR razem z Veltrą. W opisie wydania podaj wersję Minecrafta, API, wymagane zależności, komendy i listę modułów. Nie dołączaj klas eu.veltra.api do moda. Jeśli masz własny projekt Loom z tym samym Yarn, dodaj bibliotekę deweloperską przez `compileOnly files('libs/veltra-api-1.0.0-dev.jar')`.
+Uruchom czysty build, sprawdź wersję w metadanych i przetestuj JAR razem z Veltrą. W opisie wydania podaj wersję Minecrafta, API, wymagane zależności, komendy i listę modułów. Nie dołączaj klas eu.veltra.api do moda. Jeśli masz własny projekt Loom z tym samym Yarn, dodaj bibliotekę deweloperską przez `compileOnly files('libs/veltra-api-1.1.0-dev.jar')`.
 
 | Objaw | Co sprawdzić |
 | --- | --- |

@@ -20,6 +20,7 @@ public interface Addon {
     interface Context {
         String id();
         Path data();
+        RotationManager rotations();
         default Identifier asset(String path) { return Identifier.of(id(), path); }
         Module module(String name, String description, Category category);
         void command(String name, String usage, String description, Consumer<String[]> handler);

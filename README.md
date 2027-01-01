@@ -16,7 +16,11 @@ Publiczne API 1 i szablon rozszerzenia do Veltry na Minecraft 1.21.11. Projekt d
 - **SkyPanel** pokazuje przeciągany HUD z grafiką PNG i ustawieniami.
 - **SkyRing** rysuje linie w świecie i poświatę za pomocą własnej pary shaderów GLSL.
 - **assets/sky_demo** zawiera także przykładową czcionkę bitmapową i dźwięk OGG.
-- **build/libs/veltra-api-1.0.0-dev.jar** służy do compileOnly we własnym projekcie Yarn 1.21.11+build.5. Szablon kompiluje API bezpośrednio ze źródeł i automatycznie wyklucza je z JAR-a addonu.
+- **build/libs/veltra-api-1.1.0-dev.jar** służy do compileOnly we własnym projekcie Yarn 1.21.11+build.5. Szablon kompiluje API bezpośrednio ze źródeł i automatycznie wyklucza je z JAR-a addonu.
+
+## RotationManager
+
+[RotationManager](src/api/java/eu/veltra/api/RotationManager.java) jest dostępny przez `ctx.rotations()` od SDK 1.1.0. Do kompilacji wystarczy SDK. W grze użyj Veltry z obsługą rotacji addonów. Komenda `.skyview` pokazuje kąty kamery. [Przykład i parametry](https://veltragossaclient.pl/#addons-rotation).
 
 ## Własne wydanie
 

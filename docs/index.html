@@ -14,6 +14,7 @@ code{font: .91em/1.6 Consolas,monospace;color:#96def5;background:#16212f;padding
 <a href="#pierwszy-projekt">Pierwszy projekt</a>
 <a href="#moduy-i-ustawienia">Moduły i ustawienia</a>
 <a href="#zdarzenia-i-cykl-zycia">Zdarzenia i cykl życia</a>
+<a href="#rotation">RotationManager</a>
 <a href="#hud-i-fonty">HUD i fonty</a>
 <a href="#swiat-3d-i-glsl">Świat 3D i GLSL</a>
 <a href="#dzwieki-i-inne-zasoby">Dźwięki i inne zasoby</a>
@@ -163,6 +164,14 @@ public final class CompassAddon implements Addon {
 <li><code>onReload()</code> reaguje na przeładowanie zasobów. <code>onUnload()</code> służy do zwolnienia zasobów przy zamykaniu klienta. Przeładowanie paczek nie wymienia kodu JAR.</li>
 <li>Unikaj operacji dyskowych i sieciowych w renderowaniu. Sprawdzaj dostępność świata i gracza. Zmiany stanu gry wykonuj na wątku klienta.</li>
 </ul>
+<h2 id="rotation">RotationManager</h2><p>Steruj obrotem gracza przez <code>ctx.rotations()</code>. Do kompilacji wystarczy <strong>Veltra API 1.1.0</strong>. W grze potrzebujesz wydania Veltry z obsługą RotationManagera.</p><h3>Obrót o 45°</h3><p>Wklej przykład do <code>onLoad(Context ctx)</code> i wpisz <code>.turn</code> w świecie. Komenda wysyła jedno żądanie obrotu. Kamera pozostaje niezależna w domyślnym trybie.</p><pre><code class="language-java">var rotations = ctx.rotations();
+ctx.command(&quot;turn&quot;, &quot;turn&quot;, &quot;Turn 45°&quot;, args -&gt; {
+    var view = rotations.player();
+    boolean accepted = rotations.update(
+        view.yaw() + 45, view.pitch(), 45, 10, 4, 1
+    );
+    ctx.message(accepted ? &quot;OK&quot; : &quot;Busy&quot;);
+});</code></pre><h3>Parametry obrotu</h3><p><code>update(yaw, pitch, speed, returnSpeed, timeout, priority)</code> przyjmuje docelowe kąty w stopniach, maksymalny krok obrotu i powrotu, czas oczekiwania w tickach i priorytet. Pitch musi mieścić się w zakresie od −90° do 90°. Obie prędkości muszą być dodatnie, a timeout i priorytet nieujemne.</p><p><code>true</code> oznacza przyjęcie żądania. Każde wywołanie wykonuje jeden krok. Aby kontynuować płynny obrót, ponawiaj żądanie w <code>onTick</code> ze stałym celem. Wyższy priorytet blokuje niższy. Przy równych priorytetach ostatnie żądanie przejmuje sterowanie.</p><p>Pełny wariant <code>update(yaw, pitch, yawSpeed, pitchSpeed, yawReturnSpeed, pitchReturnSpeed, timeout, priority, clientRotation)</code> rozdziela prędkości osi. Przy starcie ze stanu spoczynku <code>clientRotation = true</code> pomija włączenie niezależnej kamery.</p><h3>Odczyt i anulowanie</h3><ul><li><code>player()</code> i <code>camera()</code> zwracają kąty gracza i kamery. Odczytasz je przez <code>yaw()</code> i <code>pitch()</code>. W Sky Demo sprawdzisz kamerę komendą <code>.skyview</code>.</li><li><code>isRotating()</code> i <code>priority()</code> opisują wspólny stan klienta. <code>isOwner()</code> sprawdza, czy ostatnie aktywne żądanie należy do Twojego addonu.</li><li><code>cancel()</code> zwalnia tylko własne żądanie bez płynnego powrotu. Wszystkie moduły jednego addonu współdzielą menedżer.</li></ul><p>Korzystaj z API na wątku klienta w załadowanym świecie. Własny projekt Loom może użyć <code>compileOnly files('libs/veltra-api-1.1.0-dev.jar')</code>. Nie dołączaj klas API do JAR-a addonu.</p>
 <h2 id="hud-i-fonty">HUD i fonty</h2>
 <p><code>hud.draw()</code> udostępnia DrawContext, a <code>hud.delta()</code> postęp ticka. Metody <code>rect(x,y,w,h,argb,radius)</code>, <code>blur(x,y,w,h,alpha,tint)</code> i <code>texture(id,x,y,w,h,tint)</code> rysują tło, rozmycie i grafikę. Biały tint 0xffffffff zachowuje kolory tekstury. Użyj <code>ctx.asset(&quot;textures/star.png&quot;)</code> dla pliku <code>assets/&lt;id&gt;/textures/star.png</code>.</p>
 <p>Minecraft obsługuje definicje fontów w <code>font/*.json</code>. Przykład <code>sky_demo:stars</code> mapuje znak ★ na teksturę. Dla renderera MSDF Veltry przygotuj parę <code>fonts/title.json</code> i <code>fonts/title.png</code> w formacie atlasu MSDF. Wywołaj <code>hud.msdf(ctx.asset(&quot;title&quot;), &quot;Hello&quot;, 10, 10, 12, 0xffffffff)</code>. Zwróć uwagę na różnicę między katalogami font i fonts.</p>
@@ -177,7 +186,7 @@ public final class CompassAddon implements Addon {
 <h2 id="dzwieki-i-inne-zasoby">Dźwięki i inne zasoby</h2>
 <p><code>assets/sky_demo/sounds.json</code> wiąże zdarzenie <code>sky_demo:chime</code> z <code>sounds/chime.ogg</code>. Odtwarzanie możesz podłączyć w onEnable, gdy istnieje gracz. W świecie z uprawnieniami do komend sprawdzisz zasób przez <code>/playsound sky_demo:chime master @s</code>. Tłumaczenia Minecrafta umieszczaj w <code>lang/pl_pl.json</code> i <code>lang/en_us.json</code>. Nazwy przekazane bezpośrednio do modułu pozostają stałe.</p>
 <h2 id="publikacja-i-diagnostyka">Publikacja i diagnostyka</h2>
-<p>Uruchom czysty build, sprawdź wersję w metadanych i przetestuj JAR razem z Veltrą. W opisie wydania podaj wersję Minecrafta, API, wymagane zależności, komendy i listę modułów. Nie dołączaj klas eu.veltra.api do moda. Jeśli masz własny projekt Loom z tym samym Yarn, dodaj bibliotekę deweloperską przez <code>compileOnly files('libs/veltra-api-1.0.0-dev.jar')</code>.</p>
+<p>Uruchom czysty build, sprawdź wersję w metadanych i przetestuj JAR razem z Veltrą. W opisie wydania podaj wersję Minecrafta, API, wymagane zależności, komendy i listę modułów. Nie dołączaj klas eu.veltra.api do moda. Jeśli masz własny projekt Loom z tym samym Yarn, dodaj bibliotekę deweloperską przez <code>compileOnly files('libs/veltra-api-1.1.0-dev.jar')</code>.</p>
 <table>
 <thead>
 <tr>

@@ -20,6 +20,7 @@ tasks.withType(JavaCompile).configureEach {
 jar { exclude 'eu/veltra/api/**' }
 tasks.register('apiJar', Jar) {
     archiveBaseName = 'veltra-api'
+    archiveVersion = '1.1.0'
     archiveClassifier = 'dev'
     from sourceSets.main.output
     include 'eu/veltra/api/**'
