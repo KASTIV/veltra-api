@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addony • Veltra API 1</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px;color-scheme:dark}body{margin:0;background:#0d1017;color:#c5ccdb;font:16px/1.7 system-ui,sans-serif}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr);gap:clamp(28px,6vw,92px);max-width:1160px;margin:auto;padding:54px 28px}
+nav{position:sticky;top:44px;align-self:start;max-height:90vh;overflow:auto}nav strong{font-size:23px;letter-spacing:3px;color:white}nav small{display:block;color:#78dfff;font-weight:600;letter-spacing:2px;margin:6px 0 32px}
+a{color:#acbbd1;text-decoration:none;display:block;padding:7px 10px;border-left:2px solid #252c39;font-size:14px}a:hover,a.active{color:#82e0ff;border-color:#82e0ff;background:#152432}
+h1,h2,h3,strong{color:#f6f8ff}h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.05em;line-height:1.1;margin:0 0 24px}h1+p{font-size:19px;color:#a8b7cd}h2{font-size:28px;letter-spacing:-.03em;margin:52px 0 12px;padding-top:24px;border-top:1px solid #263041}
+code{font: .91em/1.6 Consolas,monospace;color:#96def5;background:#16212f;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}pre{padding:22px;background:#121b28;border:1px solid #273547;border-radius:12px;overflow:auto}pre code{color:#c1e3ff;padding:0;background:none}li{margin:9px 0}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:13px;border-bottom:1px solid #273141;overflow-wrap:anywhere}th{color:#f4f8ff;background:#151e2b}td:first-child{width:38%}main{min-width:0;overflow-wrap:anywhere}
+@media(max-width:780px){.layout{display:block;padding:22px 18px}nav{position:static;margin-bottom:32px}nav small{margin-bottom:10px}nav a{display:inline-block;padding:4px 8px}td,th{padding:8px}ol,ul{padding-left:22px}}
+</style></head><body><div class="layout"><nav><strong>VELTRA</strong><small>API 1 &nbsp; / &nbsp; MC 1.21.11</small><a href="#instalacja">Instalacja</a>
+<a href="#komendy">Komendy</a>
+<a href="#pierwszy-projekt">Pierwszy projekt</a>
+<a href="#moduy-i-ustawienia">Moduły i ustawienia</a>
+<a href="#zdarzenia-i-cykl-zycia">Zdarzenia i cykl życia</a>
+<a href="#hud-i-fonty">HUD i fonty</a>
+<a href="#swiat-3d-i-glsl">Świat 3D i GLSL</a>
+<a href="#dzwieki-i-inne-zasoby">Dźwięki i inne zasoby</a>
+<a href="#publikacja-i-diagnostyka">Publikacja i diagnostyka</a></nav><main><h1 id="addony-veltry">Addony Veltry</h1>
+<p>Addon to mod Fabric, który rozszerza Veltrę. Jeden plik JAR może dodać kilka modułów, własne komendy i zasoby. W ClickGUI każdy moduł społeczności ma oznaczenie <strong>ADDON</strong> obok nazwy.</p>
+<h2 id="instalacja">Instalacja</h2>
+<ol>
+<li>Przygotuj profil Minecraft <strong>1.21.11</strong> z Fabric Loader <strong>0.19.2</strong>, Fabric API <strong>0.141.3+1.21.11</strong> i wydaniem Veltry obsługującym API 1.</li>
+<li>Zamknij grę. Do katalogu <code>mods</code> tego profilu skopiuj plik addonu, np. <code>sky-demo-1.0.0.jar</code>. Bibliotekę API dostarcza Veltra. Plik z końcówką <code>-dev.jar</code> służy wyłącznie do kompilacji.</li>
+<li>Uruchom grę i wejdź do świata. Wpisz <code>.addon list</code>. Oczekiwany status dla <code>sky_demo</code> to <code>OK</code>.</li>
+<li>Otwórz Render i włącz <strong>SkyPanel</strong> oraz <strong>SkyRing</strong>. Panel pokazuje ikonę i napis. Pierścień najlepiej widać w widoku trzecioosobowym. Zmień promień i przełącz Glow, żeby porównać efekt shadera.</li>
+</ol>
+<p><strong>Zaufanie do autora ma znaczenie.</strong> JAR uruchamia kod Java z uprawnieniami gry. Może korzystać z plików i sieci. Wyłączenie modułu w GUI nie blokuje kodu samego moda Fabric. Aby całkowicie usunąć addon, zamknij grę i usuń jego JAR z profilu.</p>
+<h2 id="komendy">Komendy</h2>
+<p>Użyj bieżącego prefiksu klienta. Domyślnie jest nim kropka.</p>
+<table>
+<thead>
+<tr>
+<th>Komenda</th>
+<th>Działanie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.addon list</code></td>
+<td>Pokazuje wykryte rozszerzenia i ich stan.</td>
+</tr>
+<tr>
+<td><code>.addon info sky_demo</code></td>
+<td>Wyświetla wersję, autorów i nazwy modułów.</td>
+</tr>
+<tr>
+<td><code>.addon folder sky_demo</code></td>
+<td>Wypisuje ścieżkę danych na czacie.</td>
+</tr>
+<tr>
+<td><code>.addon disable sky_demo</code></td>
+<td>Wyłącza moduły i wstrzymuje ich obsługę przez Veltrę.</td>
+</tr>
+<tr>
+<td><code>.addon enable sky_demo</code></td>
+<td>Pozwala ponownie włączać moduły. Wybierz je w GUI.</td>
+</tr>
+<tr>
+<td><code>.sky</code></td>
+<td>Przełącza SkyPanel. To komenda z przykładowego addonu.</td>
+</tr>
+</tbody>
+</table>
+<p>Blokada całego addonu działa do restartu. Stan poszczególnych modułów i bindy zapisuje konfiguracja klienta.</p>
+<h2 id="pierwszy-projekt">Pierwszy projekt</h2>
+<p>Pobierz repozytorium veltra-api i otwórz katalog z plikiem <code>build.gradle</code> w IntelliJ IDEA. Ustaw JDK 21 jako Gradle JVM. Pierwsze uruchomienie pobiera Gradle, Loom, Minecraft i mapowania Yarn. Do kompilacji wystarczą pliki z repozytorium.</p>
+<pre><code class="language-powershell">.\gradlew.bat clean build
+</code></pre>
+<p>Na Linuksie lub macOS użyj <code>sh gradlew clean build</code>. W katalogu <code>build/libs</code> znajdziesz addon dla gracza oraz bibliotekę deweloperską. Do testu użyj pełnego profilu Veltry. Sam szablon nie zawiera klienta.</p>
+<h3 id="zmien-przykad-w-swoj-addon">Zmień przykład w swój addon</h3>
+<ol>
+<li>Zmień nazwę archiwum, grupę i wersję w <code>build.gradle</code>. Zaktualizuj również wersję w <code>src/main/resources/fabric.mod.json</code>.</li>
+<li>Zastąp klasę przykładu plikiem <code>src/main/java/example/CompassAddon.java</code> z kodem poniżej.</li>
+<li>W metadanych ustaw własne ID, nazwę, autora i pełną nazwę klasy. Zachowaj klucz <code>veltra-addon</code>. Każdy mod deklaruje jeden taki punkt wejścia.</li>
+<li>Przenieś swoje zasoby do <code>src/main/resources/assets/compass_demo/</code>. Usuń nieużywane zasoby przykładu. Zbuduj projekt, skopiuj produkcyjny JAR do profilu i uruchom grę ponownie.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 1,
+  &quot;id&quot;: &quot;compass_demo&quot;,
+  &quot;name&quot;: &quot;Compass Demo&quot;,
+  &quot;authors&quot;: [&quot;Twoja nazwa&quot;],
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;environment&quot;: &quot;client&quot;,
+  &quot;entrypoints&quot;: { &quot;veltra-addon&quot;: [&quot;example.CompassAddon&quot;] },
+  &quot;depends&quot;: { &quot;veltra&quot;: &quot;*&quot;, &quot;minecraft&quot;: &quot;1.21.11&quot;, &quot;fabricloader&quot;: &quot;&gt;=0.19.2&quot;, &quot;java&quot;: &quot;&gt;=21&quot; }
+}
+</code></pre>
+<pre><code class="language-java">package example;
+
+import eu.veltra.api.Addon;
+import net.minecraft.client.MinecraftClient;
+
+public final class CompassAddon implements Addon {
+    public int apiVersion() { return VERSION; }
+
+    public void onLoad(Context ctx) {
+        var compass = ctx.module(&quot;MyCompass&quot;, &quot;Kierunek patrzenia&quot;, Category.RENDER);
+        var tint = compass.color(&quot;Kolor&quot;, 0xff80eaff);
+        var pos = compass.drag(&quot;Pozycja&quot;, 20, 50, 90, 14);
+        compass.onHud(hud -&gt; {
+            var mc = MinecraftClient.getInstance();
+            if (mc.player == null) return;
+            var xy = pos.get();
+            String direction = mc.player.getHorizontalFacing().asString();
+            hud.draw().drawText(mc.textRenderer, direction,
+                (int)xy.x, (int)xy.y, tint.get(), true);
+        });
+        ctx.command(&quot;compass&quot;, &quot;compass&quot;, &quot;Przełącz kompas&quot;, args -&gt; {
+            compass.enabled(!compass.enabled());
+            ctx.message(&quot;MyCompass &quot; + compass.enabled());
+        });
+    }
+}
+</code></pre>
+<p>Po wpisaniu <code>.compass</code> w świecie zobaczysz kierunek patrzenia. W Render znajdziesz moduł MyCompass z ustawieniem koloru.</p>
+<h2 id="moduy-i-ustawienia">Moduły i ustawienia</h2>
+<p>Wywołuj <code>ctx.module(name, description, category)</code> w <code>onLoad</code>. Kategoria jest obowiązkowa. Użyj <code>COMBAT</code>, <code>MOVEMENT</code>, <code>PLAYER</code>, <code>RENDER</code> lub <code>OTHER</code> dla zakładki Misc. Możesz dodać wiele modułów w różnych kategoriach.</p>
+<p>Nazwy modułów i komend muszą być unikalne w swoich rejestrach niezależnie od wielkości liter. Używaj od 1 do 48 znaków ASCII. Dozwolone są litery, cyfry, podkreślenie i myślnik poza pierwszą pozycją. Komendę rejestruj bez prefiksu. Parametr <code>args</code> zawiera kolejne słowa po nazwie komendy.</p>
+<p>Każde ustawienie zwraca <code>Supplier</code>. Czytaj bieżącą wartość przez <code>.get()</code> wewnątrz zdarzenia. Wartość odczytana jednorazowo podczas startu nie odzwierciedli zmian użytkownika.</p>
+<table>
+<thead>
+<tr>
+<th>Metoda modułu</th>
+<th>Wynik po wywołaniu get()</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toggle(&quot;Ikona&quot;, true)</code></td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td><code>slider(&quot;Promień&quot;, 1.5f, .5f, 4, .1f)</code></td>
+<td>Float. Parametry to wartość, minimum, maksimum i dodatni krok.</td>
+</tr>
+<tr>
+<td><code>mode(&quot;Styl&quot;, &quot;Sky&quot;, &quot;Veltra&quot;)</code></td>
+<td>String. Pierwszy wariant jest domyślny.</td>
+</tr>
+<tr>
+<td><code>color(&quot;Kolor&quot;, 0xff78dfff)</code></td>
+<td>Integer w formacie AARRGGBB.</td>
+</tr>
+<tr>
+<td><code>text(&quot;Tytuł&quot;, &quot;Sky&quot;)</code></td>
+<td>String</td>
+</tr>
+<tr>
+<td><code>drag(&quot;Pozycja&quot;, 12, 32, 75, 20)</code></td>
+<td>Kopia Vector2f. Ostatnie dwa argumenty określają obszar przeciągania.</td>
+</tr>
+</tbody>
+</table>
+<p>W obrębie modułu nadaj każdej opcji inną etykietę. Profil zapisuje moduł pod kluczem <code>id:nazwa</code>, np. <code>sky_demo:SkyRing</code>. Zmiana ID, nazwy lub etykiet zmienia klucze odczytu. Własne pliki zapisuj w <code>ctx.data()</code>, np. <code>ctx.data().resolve(&quot;presets.json&quot;)</code>. Katalog powstaje przy ładowaniu. Serializację dodatkowych danych zapewnia autor.</p>
+<h2 id="zdarzenia-i-cykl-zycia">Zdarzenia i cykl życia</h2>
+<ul>
+<li><code>apiVersion()</code> zwraca stałą VERSION z czasu kompilacji. Host API 1 pomija inne wersje.</li>
+<li><code>onLoad(ctx)</code> rejestruje moduły i komendy przed wczytaniem profilu. Gracz, świat i renderer mogą jeszcze nie istnieć.</li>
+<li><code>module.onEnable</code> i <code>module.onDisable</code> przyjmują Runnable. Stan można sprawdzić przez <code>enabled()</code> i zmienić przez <code>enabled(boolean)</code>.</li>
+<li><code>onTick</code> wykonuje zadanie w rytmie klienta. <code>onKey</code> przekazuje kod klawisza. <code>onHud</code> i <code>onWorld</code> działają w czasie renderowania. Dla każdego rodzaju zdarzenia moduł przechowuje jeden callback. Kolejna rejestracja go zastępuje.</li>
+<li><code>onReload()</code> reaguje na przeładowanie zasobów. <code>onUnload()</code> służy do zwolnienia zasobów przy zamykaniu klienta. Przeładowanie paczek nie wymienia kodu JAR.</li>
+<li>Unikaj operacji dyskowych i sieciowych w renderowaniu. Sprawdzaj dostępność świata i gracza. Zmiany stanu gry wykonuj na wątku klienta.</li>
+</ul>
+<h2 id="hud-i-fonty">HUD i fonty</h2>
+<p><code>hud.draw()</code> udostępnia DrawContext, a <code>hud.delta()</code> postęp ticka. Metody <code>rect(x,y,w,h,argb,radius)</code>, <code>blur(x,y,w,h,alpha,tint)</code> i <code>texture(id,x,y,w,h,tint)</code> rysują tło, rozmycie i grafikę. Biały tint 0xffffffff zachowuje kolory tekstury. Użyj <code>ctx.asset(&quot;textures/star.png&quot;)</code> dla pliku <code>assets/&lt;id&gt;/textures/star.png</code>.</p>
+<p>Minecraft obsługuje definicje fontów w <code>font/*.json</code>. Przykład <code>sky_demo:stars</code> mapuje znak ★ na teksturę. Dla renderera MSDF Veltry przygotuj parę <code>fonts/title.json</code> i <code>fonts/title.png</code> w formacie atlasu MSDF. Wywołaj <code>hud.msdf(ctx.asset(&quot;title&quot;), &quot;Hello&quot;, 10, 10, 12, 0xffffffff)</code>. Zwróć uwagę na różnicę między katalogami font i fonts.</p>
+<h2 id="swiat-3d-i-glsl">Świat 3D i GLSL</h2>
+<p><code>frame.line(a,b,argb,width)</code> przyjmuje dwa Vec3d w świecie. Kamera jest odejmowana automatycznie. Pozycję gracza interpoluj przez <code>player.getLerpedPos(frame.delta())</code>. Przy własnych obliczeniach masz dostęp do <code>frame.camera()</code> i <code>frame.matrices()</code>. Obiektów klatki nie przechowuj po zakończeniu callbacku.</p>
+<p><code>frame.quad(ctx.asset(&quot;core/halo&quot;), a,b,c,d,argb)</code> rysuje czworokąt z własnym shaderem. Podaj narożniki kolejno po obwodzie. Host przypisuje UV (0,0), (1,0), (1,1), (0,1). Pipeline używa POSITION_TEXTURE_COLOR, mieszania przezroczystości, bez zapisu głębi i bez odrzucania tylnej strony.</p>
+<ul>
+<li><code>shaders/core/halo.vsh</code> otrzymuje Position, UV0 i Color. Przekształca pozycję macierzami ProjMat i ModelViewMat.</li>
+<li><code>shaders/core/halo.fsh</code> wylicza odległość od środka UV. Zmień 0.17 w smoothstep, aby zmienić szerokość poświaty.</li>
+<li>Dla innych formatów wierzchołków lub dodatkowych uniformów użyj własnego pipeline Minecrafta. Sam plik GLSL nie uruchamia efektu.</li>
+</ul>
+<h2 id="dzwieki-i-inne-zasoby">Dźwięki i inne zasoby</h2>
+<p><code>assets/sky_demo/sounds.json</code> wiąże zdarzenie <code>sky_demo:chime</code> z <code>sounds/chime.ogg</code>. Odtwarzanie możesz podłączyć w onEnable, gdy istnieje gracz. W świecie z uprawnieniami do komend sprawdzisz zasób przez <code>/playsound sky_demo:chime master @s</code>. Tłumaczenia Minecrafta umieszczaj w <code>lang/pl_pl.json</code> i <code>lang/en_us.json</code>. Nazwy przekazane bezpośrednio do modułu pozostają stałe.</p>
+<h2 id="publikacja-i-diagnostyka">Publikacja i diagnostyka</h2>
+<p>Uruchom czysty build, sprawdź wersję w metadanych i przetestuj JAR razem z Veltrą. W opisie wydania podaj wersję Minecrafta, API, wymagane zależności, komendy i listę modułów. Nie dołączaj klas eu.veltra.api do moda. Jeśli masz własny projekt Loom z tym samym Yarn, dodaj bibliotekę deweloperską przez <code>compileOnly files('libs/veltra-api-1.0.0-dev.jar')</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Objaw</th>
+<th>Co sprawdzić</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brak na liście</td>
+<td>Profil, plik fabric.mod.json w głównym katalogu JAR, klucz veltra-addon, wersję Veltry i pełną nazwę klasy.</td>
+</tr>
+<tr>
+<td>Unsupported API</td>
+<td>Użyj SDK zgodnego z wersją klienta i przebuduj projekt.</td>
+</tr>
+<tr>
+<td>Load failed</td>
+<td>W logs/latest.log wyszukaj Veltra/Addons i ID. Sprawdź konstruktory, powtórzone nazwy i zakresy suwaków.</td>
+</tr>
+<tr>
+<td>Error in hud lub world</td>
+<td>Host wstrzymał addon po błędzie. Odczytaj stos wyjątku, popraw kod i wymień JAR po zamknięciu gry.</td>
+</tr>
+<tr>
+<td>Brak tekstury</td>
+<td>Sprawdź małe litery w ścieżce i zgodność namespace z ID moda.</td>
+</tr>
+<tr>
+<td>NoSuchMethodError</td>
+<td>Sprawdź wersję gry i czy do profilu trafił wynik remapJar z build/libs.</td>
+</tr>
+</tbody>
+</table>
+<p>Obsługa błędów obejmuje wywołania przez API Veltry. Własne Mixiny, bezpośrednie zdarzenia Fabric i błędy kompilacji shaderów mogą wpłynąć na cały proces gry.</p>
+</main></div>
+<script>
+const links=[...document.querySelectorAll("nav a")];
+function track(){let active=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<100).pop();links.forEach(a=>a.classList.toggle("active",a===active))}
+addEventListener("scroll",track,{passive:true});track()
+</script></body></html>

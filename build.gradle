@@ -1,0 +1,28 @@
+plugins {
+    id 'fabric-loom' version '1.15.5'
+}
+
+group = 'example'
+version = '1.0.0'
+base { archivesName = 'sky-demo' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.5:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.19.2'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+// The host supplies these classes at runtime.
+jar { exclude 'eu/veltra/api/**' }
+tasks.register('apiJar', Jar) {
+    archiveBaseName = 'veltra-api'
+    archiveClassifier = 'dev'
+    from sourceSets.main.output
+    include 'eu/veltra/api/**'
+}
+assemble.dependsOn apiJar
+sourceSets.main.java.srcDir 'src/api/java'
